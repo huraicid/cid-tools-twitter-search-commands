@@ -239,6 +239,33 @@ input[type="date"].control {
   border-radius: 0.125rem;
 }
 
+.copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+.btn-sub {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.btn-sub:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.copy-status {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+
 .note {
   margin-top: 1rem;
   color: var(--muted);

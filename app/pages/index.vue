@@ -104,6 +104,12 @@
             placeholder="条件を入力して「Generate Search Command」を押すと、ここに検索コマンドが出ます。"
             autocomplete="off" spellcheck="false" autocapitalize="off" name="result" readonly role="textbox" aria-label="Generated search command"></textarea>
         </div>
+        <div class="copy-row">
+          <button id="copyBtn" type="button" class="btn btn-sub" :disabled="!result" @click="copyCommand()">
+            {{ copyState === 'done' ? 'Copied' : 'Copy command' }}
+          </button>
+          <p class="copy-status" role="status">{{ copyState === 'failed' ? 'コピーできませんでした。コマンドを選択して、手動でコピーしてください。' : '' }}</p>
+        </div>
         <p class="note">
           生成したコマンドをコピーして、Twitter の検索欄に貼り付けると結果を確認できます。
         </p>
@@ -136,6 +142,7 @@ export default {
     const replyMax = ref('');
     const result = ref('');
     const errors = ref([]);
+    const copyState = ref('idle');
 
     // ブラウザ拡張機能との競合を避けるために、DOM更新後に少し待つ
     const updateValue = (refObj, value) => {
@@ -177,6 +184,19 @@ export default {
       });
       errors.value = errs;
       updateValue(result, command);
+      copyState.value = 'idle';
+    };
+
+    // 結果をクリップボードへコピーする（失敗したときは、手動でコピーできるよう選択する）
+    const copyCommand = async () => {
+      if (!result.value) return;
+      try {
+        await navigator.clipboard.writeText(result.value);
+        copyState.value = 'done';
+      } catch (error) {
+        copyState.value = 'failed';
+        document.getElementById('result')?.select();
+      }
     };
 
     // コンポーネントマウント後にフォームを安定化
@@ -192,6 +212,8 @@ export default {
       keywords,
       keywordMode,
       errors,
+      copyState,
+      copyCommand,
       dateFrom,
       dateTo,
       favoriteMin,
