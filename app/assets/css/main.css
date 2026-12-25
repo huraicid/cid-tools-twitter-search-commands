@@ -15,9 +15,9 @@
   --accent: #0a6c74;
   --on-accent: #ffffff;
   --danger: #b3261e;
-  --slab: #16202a;
-  --slab-ink: #e8eef1;
-  --slab-muted: #9aa8b2;
+  --slab: #ffffff;
+  --slab-ink: #16202a;
+  --slab-muted: #55626d;
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", Meiryo, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -198,7 +198,7 @@ input[type="date"].control {
   }
 }
 
-/* 見せ場: 結果パネル（コマンドを、暗い板に等幅で大きく出す） */
+/* 見せ場: 結果パネル（コマンドを、等幅で大きく出す。ライト／ダークは配色に従う） */
 .slab {
   background: var(--slab);
   color: var(--slab-ink);
@@ -237,11 +237,6 @@ input[type="date"].control {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 0.125rem;
-}
-@media (prefers-color-scheme: light) {
-  .slab textarea:focus-visible {
-    outline-color: #5cc8cf;
-  }
 }
 
 .note {
