@@ -1,132 +1,117 @@
 <template>
-  <div style="text-align:center; margin:3rem;">
-    <div class="container mx-auto px-4">
-      <div class="container">
-        <h1 class="title">
-          Twitter Search Commands Tool
-        </h1>
+  <div class="app">
+    <header class="app-head">
+      <h1>Twitter Search Commands Tool</h1>
+      <p>条件を入力すると、Twitter の検索欄に貼り付けて使える検索コマンドを作ります。</p>
+    </header>
 
-        <div class="form-group mx-auto my-4">
-          <h2 class="subtitle mb-2">Conditions</h2>
-          <!-- Twitter Account ID Input Field -->
-            <div id="account-id" class="mb-4">
-            <label for="accountId" class="block text-sm font-medium mb-1">Twitter Account ID (Numeric)</label>
-            <input
-              type="text"
-              id="accountId"
-              v-model="accountId"
-              @input="handleInput(accountId)"
-              class="p-2 w-full sm:w-3/4 md:w-1/2 lg:w-1/3 max-w-full border border-gray-300 rounded transition-all duration-150"
-              placeholder="e.g., 44196397 for @elonmusk"
-              autocomplete="off"
-              spellcheck="false"
-              autocapitalize="off"
-              name="accountId"
-              data-form="search-params"
-              data-type="social-id"
-            />
-            </div>
+    <div class="layout">
+      <section aria-labelledby="conditions-title">
+        <h2 id="conditions-title" class="section-title">Conditions</h2>
 
-          <!-- Keywords Input Field -->
-          <div id="keywords-group" class="mx-auto mb-4">
-            <label for="keywords" class="block text-sm font-medium mb-1">Keywords</label>
-            <input 
-              type="text" 
-              id="keywords" 
-              v-model="keywords" 
-              @input="handleInput(keywords)" 
-              class="p-2 w-full sm:w-3/4 md:w-1/2 lg:w-1/3 max-w-full border border-gray-300 rounded transition-all duration-150"
-              placeholder="e.g., AI, technology" 
-              autocomplete="off" 
-              spellcheck="false"
-              autocapitalize="off" 
-              name="keywords" 
-              data-form="search-params" 
-              data-type="search-terms" 
-              />
-            <label class="text-sm mt-1 block">
-              <input type="checkbox" v-model="keywordMode" true-value="words" false-value="phrase" />
-              空白で区切った語を、それぞれ含む投稿を探す（オフ: 全体を 1 つのフレーズとして探す）
-            </label>
-          </div>
-
-          <!-- Date Input Field -->
-          <div id="date-from" class="mx-auto mb-4">
-            <label for="date" class="block text-sm font-medium mb-1">Date</label>
-            <input type="date" id="date" v-model="dateFrom" @input="handleInput(dateFrom)" class="p-2 w-smd
-              border border-gray-300 rounded" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="dateFrom" />
-            ～
-            <input type="date" id="dateTo" v-model="dateTo" @input="handleInput(dateTo)" class="p-2 w-smd
-              border border-gray-300 rounded" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="dateTo" />
-          </div>
-
-          <!-- Favorites Input Field -->
-          <div id="favorites" class="mb-4">
-            <label for="favorites" class="block text-sm font-medium mb-1">Favorites</label>
-            <input type="number" id="favorite-min" v-model="favoriteMin" @input="handleInput(favoriteMin)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: 0" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="favoriteMin" />
-            ～
-            <input type="number" id="favorite-max" v-model="favoriteMax" @input="handleInput(favoriteMax)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: +inf" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="favoriteMax" />
-          </div>
-
-          <!-- Retweets Input Field -->
-          <div id="retweets" class="mb-4">
-            <label for="retweets" class="block text-sm font-medium mb-1">Retweets</label>
-            <input type="number" id="retweet-min" v-model="retweetMin" @input="handleInput(retweetMin)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: 0" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="retweetMin" />
-            ～
-            <input type="number" id="retweet-max" v-model="retweetMax" @input="handleInput(retweetMax)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: +inf" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="retweetMax" />
-          </div>
-
-          <!-- Replies Input Field -->
-          <div id="replies" class="mb-4">
-            <label for="replies" class="block text-sm font-medium mb-1">Replies</label>
-            <input type="number" id="reply-min" v-model="replyMin" @input="handleInput(replyMin)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: 0" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="replyMin" />
-            ～
-            <input type="number" id="reply-max" v-model="replyMax" @input="handleInput(replyMax)" class="p-2 w-smd
-              border border-gray-300 rounded" placeholder="default: +inf" autocomplete="off" spellcheck="false"
-              autocapitalize="off" name="replyMax" />
-          </div>
-
-          <ul v-if="errors.length" role="alert" class="text-left text-sm text-red-600 mx-auto my-2 w-full sm:w-3/4 md:w-1/2 lg:w-1/3 max-w-full">
-            <li v-for="e in errors" :key="e">{{ e }}</li>
-          </ul>
-
-          <div class="button-container my-4">
-            <button id="generateBtn" type="button" @click="generateCommand()"
-              class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
-              Generate Search Command
-            </button>
-          </div>
+        <!-- Twitter Account ID Input Field -->
+        <div id="account-id" class="field">
+          <label for="accountId">Twitter Account ID (Numeric)</label>
+          <input
+            type="text"
+            id="accountId"
+            v-model="accountId"
+            @input="handleInput(accountId)"
+            class="control"
+            placeholder="e.g., 44196397 for @elonmusk"
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="off"
+            name="accountId"
+            data-form="search-params"
+            data-type="social-id"
+          />
         </div>
 
-        <div class="search-result w-full sm:w-3/4 md:w-1/2 lg:w-1/3 max-w-full my-4 rounded mx-auto">
-          <h2 class="subtitle mb-2">Search Command Result</h2>
-          <textarea id="result" :value="result" @input="result = $event.target.value" class="w-full h-32 p-2 border border-gray-300 rounded"
+        <!-- Keywords Input Field -->
+        <div id="keywords-group" class="field">
+          <label for="keywords">Keywords</label>
+          <input
+            type="text"
+            id="keywords"
+            v-model="keywords"
+            @input="handleInput(keywords)"
+            class="control"
+            placeholder="e.g., AI, technology"
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="off"
+            name="keywords"
+            data-form="search-params"
+            data-type="search-terms"
+          />
+          <label class="check">
+            <input type="checkbox" v-model="keywordMode" true-value="words" false-value="phrase" />
+            <span>空白で区切った語を、それぞれ含む投稿を探す（オフ: 全体を 1 つのフレーズとして探す）</span>
+          </label>
+        </div>
+
+        <!-- Date Input Field -->
+        <fieldset id="date-from" class="field">
+          <legend>Date</legend>
+          <div class="range">
+            <input type="date" id="date" v-model="dateFrom" @input="handleInput(dateFrom)" class="control" aria-label="Date (from)" autocomplete="off" spellcheck="false" autocapitalize="off" name="dateFrom" />
+            <span class="range-sep" aria-hidden="true">～</span>
+            <input type="date" id="dateTo" v-model="dateTo" @input="handleInput(dateTo)" class="control" aria-label="Date (to)" autocomplete="off" spellcheck="false" autocapitalize="off" name="dateTo" />
+          </div>
+        </fieldset>
+
+        <fieldset id="favorites" class="field">
+          <legend>Favorites</legend>
+          <div class="range">
+            <input type="number" id="favorite-min" v-model="favoriteMin" @input="handleInput(favoriteMin)" class="control" placeholder="default: 0" aria-label="Favorites (min)" autocomplete="off" spellcheck="false" autocapitalize="off" name="favoriteMin" />
+            <span class="range-sep" aria-hidden="true">～</span>
+            <input type="number" id="favorite-max" v-model="favoriteMax" @input="handleInput(favoriteMax)" class="control" placeholder="default: +inf" aria-label="Favorites (max)" autocomplete="off" spellcheck="false" autocapitalize="off" name="favoriteMax" />
+          </div>
+        </fieldset>
+
+        <fieldset id="retweets" class="field">
+          <legend>Retweets</legend>
+          <div class="range">
+            <input type="number" id="retweet-min" v-model="retweetMin" @input="handleInput(retweetMin)" class="control" placeholder="default: 0" aria-label="Retweets (min)" autocomplete="off" spellcheck="false" autocapitalize="off" name="retweetMin" />
+            <span class="range-sep" aria-hidden="true">～</span>
+            <input type="number" id="retweet-max" v-model="retweetMax" @input="handleInput(retweetMax)" class="control" placeholder="default: +inf" aria-label="Retweets (max)" autocomplete="off" spellcheck="false" autocapitalize="off" name="retweetMax" />
+          </div>
+        </fieldset>
+
+        <fieldset id="replies" class="field">
+          <legend>Replies</legend>
+          <div class="range">
+            <input type="number" id="reply-min" v-model="replyMin" @input="handleInput(replyMin)" class="control" placeholder="default: 0" aria-label="Replies (min)" autocomplete="off" spellcheck="false" autocapitalize="off" name="replyMin" />
+            <span class="range-sep" aria-hidden="true">～</span>
+            <input type="number" id="reply-max" v-model="replyMax" @input="handleInput(replyMax)" class="control" placeholder="default: +inf" aria-label="Replies (max)" autocomplete="off" spellcheck="false" autocapitalize="off" name="replyMax" />
+          </div>
+        </fieldset>
+
+        <ul v-if="errors.length" role="alert" class="errors">
+          <li v-for="e in errors" :key="e">{{ e }}</li>
+        </ul>
+
+        <button id="generateBtn" type="button" @click="generateCommand()" class="btn">
+          Generate Search Command
+        </button>
+      </section>
+
+      <section class="result-col" aria-labelledby="result-title">
+        <h2 id="result-title" class="section-title">Search Command Result</h2>
+        <div class="slab">
+          <textarea id="result" :value="result" @input="result = $event.target.value"
+            placeholder="条件を入力して「Generate Search Command」を押すと、ここに検索コマンドが出ます。"
             autocomplete="off" spellcheck="false" autocapitalize="off" name="result" readonly role="textbox" aria-label="Generated search command"></textarea>
-          
-            <div class="note mt-4 p-2 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700">
-            <p class="text-sm">
-              Note: This tool generates Twitter search commands based on the specified conditions.
-              Please copy the generated command and use it in Twitter's search bar to see the results.
-            </p>
-          </div>
         </div>
-      </div>
+        <p class="note">
+          生成したコマンドをコピーして、Twitter の検索欄に貼り付けると結果を確認できます。
+        </p>
+      </section>
     </div>
   </div>
-  <footer class="text-center p-4">
-    <p class="text-sm text-gray-500">(C) 2026 huraicid. All rights reserved.</p>
+  <footer class="app-foot">
+    <p>(C) 2026 huraicid. All rights reserved.</p>
   </footer>
 </template>
 
