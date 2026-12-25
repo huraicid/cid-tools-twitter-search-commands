@@ -4,28 +4,22 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
       
-      - name: Check project files
-        run: |
-          echo "--- LIST . ---"
-          ls -al .
-          echo "--- LIST subdirectories ---"
-          find . -maxdepth 2 -type f
-          echo "--- SHOW nuxt.config.ts ---"
-          cat nuxt.config.ts || echo "nuxt.config.ts NOT FOUND"
-
       # 🔥 SSR 強制（最重要）
       - name: Force SSR mode for Nitro
         run: |
@@ -41,18 +35,7 @@ jobs:
 
       - name: Build for production (SSR)
         run: |
-          echo "=== ENV Before Build ==="
-          printenv | sort
-          echo "=== Start Build ==="
           NITRO_PRESET=node-server npm run build
-
-      - name: Debug .output
-        run: |
-          echo "=== CHECK .output ==="
-          pwd
-          ls -al .
-          ls -al .output || echo ".output not found"
-          ls -R .output || echo ".output empty"
 
       - name: Upload files to VPS
         uses: appleboy/scp-action@v0.1.4
@@ -61,6 +44,8 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           port: ${{ secrets.VPS_SSH_PORT }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          # ホスト鍵の SHA256 指紋。Secret が未登録の間は検証されない
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
           source: "./.output/**"
           target: "/var/www/tools/cid-tools-twitter-search-commands/"
           strip_components: 0
@@ -73,6 +58,8 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           port: ${{ secrets.VPS_SSH_PORT }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          # ホスト鍵の SHA256 指紋。Secret が未登録の間は検証されない
+          fingerprint: ${{ secrets.VPS_SSH_FINGERPRINT }}
           script_stop: true
           script: |
             echo "Restarting cid-tools-twitter-search-commands.service..."
