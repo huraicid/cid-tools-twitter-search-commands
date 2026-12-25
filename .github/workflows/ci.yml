@@ -22,5 +22,5 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build for production (SSR)
-        run: NITRO_PRESET=node-server npm run build
+      - name: Build for Cloudflare Workers
+        run: NITRO_PRESET=cloudflare_module npm run build
