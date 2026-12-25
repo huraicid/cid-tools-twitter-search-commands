@@ -1,7 +1,7 @@
 <template>
-  <Html lang="ja" class="dark">
+  <Html lang="ja">
     <UApp>
-      <Body class="bg-gray-900 text-gray-100">
+      <Body>
         <NuxtPage />
       </Body>
     </UApp>
