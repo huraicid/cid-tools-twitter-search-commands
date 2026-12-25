@@ -44,6 +44,10 @@
               data-form="search-params" 
               data-type="search-terms" 
               />
+            <label class="text-sm mt-1 block">
+              <input type="checkbox" v-model="keywordMode" true-value="words" false-value="phrase" />
+              空白で区切った語を、それぞれ含む投稿を探す（オフ: 全体を 1 つのフレーズとして探す）
+            </label>
           </div>
 
           <!-- Date Input Field -->
@@ -94,6 +98,10 @@
               autocapitalize="off" name="replyMax" />
           </div>
 
+          <ul v-if="errors.length" role="alert" class="text-left text-sm text-red-600 mx-auto my-2 w-full sm:w-3/4 md:w-1/2 lg:w-1/3 max-w-full">
+            <li v-for="e in errors" :key="e">{{ e }}</li>
+          </ul>
+
           <div class="button-container my-4">
             <button id="generateBtn" type="button" @click="generateCommand()"
               class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
@@ -125,12 +133,14 @@
 <script>
 import { ref, nextTick, onMounted } from 'vue';
 import '../assets/css/main.css';
+import { buildSearchCommand } from '../utils/search-command';
 
 export default {
   setup() {
     // reactive form state
     const accountId = ref('');
     const keywords = ref('');
+    const keywordMode = ref('phrase');
     const dateFrom = ref('');
     const dateTo = ref('');
     const favoriteMin = ref('');
@@ -140,6 +150,7 @@ export default {
     const replyMin = ref('');
     const replyMax = ref('');
     const result = ref('');
+    const errors = ref([]);
 
     // ブラウザ拡張機能との競合を避けるために、DOM更新後に少し待つ
     const updateValue = (refObj, value) => {
@@ -166,57 +177,21 @@ export default {
     };
 
     const generateCommand = () => {
-      const commandParts = [];
-
-      // Account ID
-      const acc = typeof accountId.value === 'string' ? accountId.value.trim() : '';
-      if (acc) commandParts.push(`from:${acc.replace(/@/g, '')}`);
-
-      // Keywords
-      const kw = typeof keywords.value === 'string' ? keywords.value.trim() : '';
-      if (kw) commandParts.push(`"${kw}"`);
-
-      // Date Range
-      if (dateFrom.value) commandParts.push(`since:${dateFrom.value}`);
-      if (dateTo.value) commandParts.push(`until:${dateTo.value}`);
-
-      // Favorites
-      if (favoriteMin.value !== '') {
-        let min = parseInt(favoriteMin.value, 10);
-        if (isNaN(min) || min < 0) min = 0;
-        commandParts.push(`min_faves:${min}`);
-      }
-      if (favoriteMax.value !== '') { 
-        let max = parseInt(favoriteMax.value, 10);
-        if (isNaN(max) || max < 0) max = 0;
-        commandParts.push(`max_faves:${max}`);
-      }
-
-      // Retweets
-      if (retweetMin.value !== '') {
-        let min = parseInt(retweetMin.value, 10);
-        if (isNaN(min) || min < 0) min = 0;
-        commandParts.push(`min_retweets:${min}`);
-      }
-      if (retweetMax.value !== '') {  
-        let max = parseInt(retweetMax.value, 10);
-        if (isNaN(max) || max < 0) max = 0;
-        commandParts.push(`max_retweets:${max}`);
-      }
-
-      // Replies
-      if (replyMin.value !== '') {
-        let min = parseInt(replyMin.value, 10);
-        if (isNaN(min) || min < 0) min = 0;
-        commandParts.push(`min_replies:${min}`);
-      }
-      if (replyMax.value !== '') {
-        let max = parseInt(replyMax.value, 10);
-        if (isNaN(max) || max < 0) max = 0;
-        commandParts.push(`max_replies:${max}`);
-      }
-
-      updateValue(result, commandParts.join(' '));
+      const { command, errors: errs } = buildSearchCommand({
+        accountId: accountId.value,
+        keywords: keywords.value,
+        keywordMode: keywordMode.value,
+        dateFrom: dateFrom.value,
+        dateTo: dateTo.value,
+        favoriteMin: favoriteMin.value,
+        favoriteMax: favoriteMax.value,
+        retweetMin: retweetMin.value,
+        retweetMax: retweetMax.value,
+        replyMin: replyMin.value,
+        replyMax: replyMax.value,
+      });
+      errors.value = errs;
+      updateValue(result, command);
     };
 
     // コンポーネントマウント後にフォームを安定化
@@ -230,6 +205,8 @@ export default {
     return {
       accountId,
       keywords,
+      keywordMode,
+      errors,
       dateFrom,
       dateTo,
       favoriteMin,
